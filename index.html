@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Randstads Påsk-bingo</title>
+    <style>
+        /* --- PÅSK- OCH VÅRDEKORATIONER --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fff9c4; /* Ljusgul */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            
+            /* VÅR-BAKGRUND */
+            background-image: linear-gradient(to bottom, #e8f5e9 0%, #fff9c4 100%); /* Ljusgrön till gul */
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Fallande påskeffekter (CSS Animation) */
+        .snowflake {
+            font-size: 1.2em;
+            position: fixed;
+            top: -10%;
+            z-index: 0;
+            user-select: none;
+            pointer-events: none;
+            animation-name: fall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(360deg);
+            }
+        }
+        
+        /* Dekorationer: Påskhare och Blommor */
+        .decor-left {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-size: 80px;
+            z-index: 1;
+            line-height: 1;
+        }
+        
+        .decor-right {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 80px;
+            z-index: 1;
+            line-height: 1;
+        }
+        
+        /* --- RUBRIKER & LAYOUT --- */
+        .welcome-header {
+            text-align: center;
+            margin-bottom: 30px;
+            z-index: 5;
+        }
+        
+        .welcome-header h1 {
+            color: #ef6c00; /* Påsk-orange */
+            font-size: 36px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .welcome-header h2 {
+            color: #2e7d32; /* Gräsgrön */
+            font-size: 24px;
+            margin-top: -10px;
+        }
+
+        /* --- Formulär & Info Stil --- */
+        .registration-form, .team-info {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+            margin-bottom: 20px;
+            z-index: 5;
+            position: relative;
+            border: 2px solid #fff176;
+        }
+        
+        .team-info {
+            border: 2px dashed #ffa726;
+            background-color: #fffde7;
+        }
+
+        input[type="text"] {
+            width: 95%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        #startGame { background-color: #66bb6a; color: white; width: 100%; }
+        #startGame:hover { background-color: #4caf50; }
+        
+        .continue-btn { background-color: #42a5f5; color: white; width: 100%; margin-top: 10px; }
+        
+        /* --- BINGOBRICKAN OCH SCOREBOARD --- */
+        .bingo-game-container {
+            display: flex;
+            gap: 20px;
+            z-index: 5;
+            position: relative;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 80px) 50px; 
+            grid-template-rows: repeat(5, 80px);
+            border: 5px solid #66bb6a;
+            background-color: #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .cell {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+            border: 1px solid #e0e0e0;
+            cursor: pointer;
+            background-color: #fff;
+        }
+
+        .marked { background-color: #ffb74d !important; color: white; } /* Påskgul/orange */
+        
+        .row-bingo { background-color: #81c784 !important; color: white; animation: flash 1s; }
+        @keyframes flash { 0% {opacity: 0.5;} 100% {opacity: 1;} }
+
+        .points-indicator { background-color: #f1f8e9; font-size: 14px; border-left: 2px solid #66bb6a; cursor: default; }
+
+        .scoreboard {
+            background-color: #fff;
+            border: 4px solid #ffa726;
+            border-radius: 15px;
+            padding: 20px;
+            width: 250px;
+        }
+
+        .total-score { font-size: 48px; color: #2e7d32; font-weight: bold; text-align: center; }
+
+        .submit-link {
+            background-color: #ffa726;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            text-decoration: none;
+            display: block;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); }
+        .modal-content { background: white; margin: 15% auto; padding: 30px; border-radius: 20px; text-align: center; max-width: 400px; border: 5px solid #ffa726; }
+        
+        @media (max-width: 800px) { .bingo-game-container { flex-direction: column; align-items: center; } }
+    </style>
+</head>
+<body>
+
+    <div class="decor-left">🐣</div>
+    <div class="decor-right">🌷<br>🐰</div>
+    <div id="snowflakes"></div>
+
+    <div class="welcome-header">
+        <h1>Välkommen till Randstads fantastiska påsk-bingo!</h1>
+        <h2>🌸 Påskbingo (1-25) 🥚</h2>
+    </div>
+
+    <div class="registration-form" id="registrationForm">
+        <h2 style="color: #ef6c00; margin-top: 0;">Registrera Lag</h2>
+        <p id="savedDataMessage" class="hidden" style="color:#42a5f5; font-weight:bold;">Välkommen tillbaka! Vi hittade din sparade påskbricka.</p>
+        
+        <div class="input-group">
+            <label>Lagnamn (Obligatoriskt):</label>
+            <input type="text" id="teamName" oninput="saveData()">
+        </div>
+
+        <h3 style="margin-bottom: 5px;">Deltagare:</h3>
+        <input type="text" id="p1-fn" placeholder="Förnamn 1" oninput="saveData()"> <input type="text" id="p1-en" placeholder="Efternamn 1" oninput="saveData()"><br>
+        <input type="text" id="p2-fn" placeholder="Förnamn 2" oninput="saveData()"> <input type="text" id="p2-en" placeholder="Efternamn 2" oninput="saveData()"><br>
+        <input type="text" id="p3-fn" placeholder="Förnamn 3" oninput="saveData()"> <input type="text" id="p3-en" placeholder="Efternamn 3" oninput="saveData()">
+
+        <button id="startGame">Starta Spelet</button>
+        <button id="continueGame" class="continue-btn hidden">Fortsätt spela</button>
+    </div>
+
+    <div class="team-info hidden" id="teamInfoDisplay">
+        <p><strong>Lag:</strong> <span id="displayTeamName"></span></p>
+        <p><strong>Deltagare:</strong> <span id="displayParticipants"></span></p>
+    </div>
+
+    <div class="bingo-game-container hidden" id="bingoGameContainer">
+        <div class="bingo-area">
+            <div class="bingo-grid" id="bingoGrid"></div>
+            <a href="#" class="submit-link" id="submitBingoLink">Skicka in Påskbrickan (Gmail)</a>
+        </div>
+
+        <div class="scoreboard">
+            <h3 style="text-align: center;">DIN POÄNG</h3>
+            <div class="total-score" id="totalScore">0</div>
+            <p style="font-size: 12px; text-align: center; color: #666;">Rad 1: 5p | Rad 2: 10p | Rad 3: 15p<br>Rad 4: 20p | Rad 5: 25p</p>
+        </div>
+    </div>
+
+    <div class="bingo-message hidden" id="message"></div>
+
+    <div id="godJulModal" class="modal">
+      <div class="modal-content">
+        <h2 style="color: #ef6c00;">🐥 Glad Påsk!</h2>
+        <p><strong>VIKTIGT:</strong> Glöm inte att trycka på "Skicka" i Gmail-fönstret som öppnades.</p>
+        <div style="font-size: 50px; margin: 20px;">🍭🍫🥚</div>
+        <p>Klicka här om fönstret inte öppnades:</p>
+        <a href="#" id="modalGmailLink" target="_blank" style="color: #42a5f5; font-weight: bold;">Öppna Gmail igen</a>
+        <br><br>
+        <button onclick="location.reload()" style="background: #ef6c00; color: white;">Stäng & Börja om</button>
+      </div>
+    </div>
+
+    <script>
+        const GRID_SIZE = 5;
+        const STORAGE_KEY = 'randstadEasterBingoSave';
+        const ROW_POINTS = [5, 10, 15, 20, 25]; 
+        const RECIPIENTS = "lisa.lofdahl.zaim@randstad.se,philip.rydgren@randstad.se";
+
+        let cells = [];
+
+        function createSnowflakes() {
+            const snowContainer = document.getElementById('snowflakes');
+            const symbols = ['🐥', '🥚', '🌸', '🌼', '🍭'];
+            for (let i = 0; i < 40; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                snowflake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                snowflake.style.left = Math.random() * 100 + 'vw';
+                snowflake.style.animationDuration = Math.random() * 10 + 5 + 's';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.opacity = Math.random();
+                snowContainer.appendChild(snowflake);
+            }
+        }
+
+        function saveData() {
+            if (cells.length === 0) return;
+            const bingoCells = cells.filter(c => !c.classList.contains('points-indicator'));
+            const data = {
+                teamName: document.getElementById('teamName').value,
+                p1fn: document.getElementById('p1-fn').value, p1en: document.getElementById('p1-en').value,
+                p2fn: document.getElementById('p2-fn').value, p2en: document.getElementById('p2-en').value,
+                p3fn: document.getElementById('p3-fn').value, p3en: document.getElementById('p3-en').value,
+                markedCells: bingoCells.map(c => c.classList.contains('marked'))
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) return false;
+            const data = JSON.parse(saved);
+            document.getElementById('teamName').value = data.teamName;
+            document.getElementById('p1-fn').value = data.p1fn; document.getElementById('p1-en').value = data.p1en;
+            document.getElementById('p2-fn').value = data.p2fn; document.getElementById('p2-en').value = data.p2en;
+            document.getElementById('p3-fn').value = data.p3fn; document.getElementById('p3-en').value = data.p3en;
+            
+            const bingoCells = cells.filter(c => !c.classList.contains('points-indicator'));
+            data.markedCells.forEach((m, i) => { if(m) bingoCells[i].classList.add('marked'); });
+            checkBingo(false);
+            return true;
+        }
+
+        function startGame(isContinue) {
+            const name = document.getElementById('teamName').value.trim();
+            if (!name) { alert("Vänligen fyll i lagnamn!"); return; }
+            
+            if (!isContinue) {
+                if (localStorage.getItem(STORAGE_KEY) && !confirm("Vill du radera sparad bricka och börja på en ny?")) return;
+                localStorage.removeItem(STORAGE_KEY);
+                cells.forEach(c => { c.classList.remove('marked'); c.classList.remove('row-bingo'); });
+            }
+
+            document.getElementById('registrationForm').classList.add('hidden');
+            document.getElementById('teamInfoDisplay').classList.remove('hidden');
+            document.getElementById('bingoGameContainer').classList.remove('hidden');
+            document.getElementById('message').classList.remove('hidden');
+            
+            document.getElementById('displayTeamName').textContent = name;
+            const p = [];
+            for(let i=1; i<=3; i++) {
+                const fn = document.getElementById(`p${i}-fn`).value;
+                const en = document.getElementById(`p${i}-en`).value;
+                if(fn || en) p.push(fn + " " + en);
+            }
+            document.getElementById('displayParticipants').textContent = p.join(", ") || "Inga namn angivna";
+            checkBingo(true);
+        }
+
+        function checkBingo(showMsg) {
+            let total = 0;
+            const bingoCells = cells.filter(c => !c.classList.contains('points-indicator'));
+            const pointsCells = cells.filter(c => c.classList.contains('points-indicator'));
+
+            for (let r = 0; r < GRID_SIZE; r++) {
+                let count = 0;
+                let row = [];
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    const cell = bingoCells[r * GRID_SIZE + c];
+                    row.push(cell);
+                    if (cell.classList.contains('marked')) count++;
+                }
+
+                if (count === GRID_SIZE) {
+                    row.forEach(c => c.classList.add('row-bingo'));
+                    pointsCells[r].classList.add('row-bingo');
+                    total += ROW_POINTS[r];
+                } else {
+                    row.forEach(c => c.classList.remove('row-bingo'));
+                    pointsCells[r].classList.remove('row-bingo');
+                }
+            }
+            document.getElementById('totalScore').textContent = total;
+            if(showMsg) {
+                document.getElementById('message').textContent = total > 0 ? "BINGO! Snyggt jobbat! 🐣" : "Markera rutorna när du hittar dem!";
+            }
+        }
+
+        function createGrid() {
+            const grid = document.getElementById('bingoGrid');
+            let num = 1;
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');
+                    cell.textContent = num++;
+                    cell.onclick = function() {
+                        this.classList.toggle('marked');
+                        checkBingo(true);
+                        saveData();
+                    };
+                    grid.appendChild(cell);
+                    cells.push(cell);
+                }
+                const pCell = document.createElement('div');
+                pCell.classList.add('cell', 'points-indicator');
+                pCell.textContent = ROW_POINTS[r] + "p";
+                grid.appendChild(pCell);
+                cells.push(pCell);
+            }
+        }
+
+        document.getElementById('submitBingoLink').onclick = function(e) {
+            e.preventDefault();
+            if(!confirm("Är du säker på att du vill skicka in?")) return;
+
+            const name = document.getElementById('teamName').value;
+            const score = document.getElementById('totalScore').textContent;
+            const subject = encodeURIComponent("Påskbingo Inlämning: " + name + " (" + score + "p)");
+            
+            let gridView = "";
+            const bingoCells = cells.filter(c => !c.classList.contains('points-indicator'));
+            for(let r=0; r<5; r++) {
+                for(let c=0; c<5; c++) {
+                    gridView += bingoCells[r*5+c].classList.contains('marked') ? "[X]" : "[ ]";
+                }
+                gridView += " (" + ROW_POINTS[r] + "p)%0A";
+            }
+
+            const body = encodeURIComponent("Här är vårt resultat från Randstads Påsk-bingo!%0A%0A" + 
+                         "Lag: " + name + "%0A" + 
+                         "Poäng: " + score + "%0A%0A" + 
+                         "Brickans utfall:%0A" + decodeURIComponent(gridView));
+
+            const gmailLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${RECIPIENTS}&su=${subject}&body=${body}`;
+            window.open(gmailLink, '_blank');
+            document.getElementById('modalGmailLink').href = gmailLink;
+            document.getElementById('godJulModal').style.display = 'block';
+            localStorage.removeItem(STORAGE_KEY);
+        };
+
+        // Init
+        createSnowflakes();
+        createGrid();
+        if (localStorage.getItem(STORAGE_KEY)) {
+            loadData();
+            document.getElementById('savedDataMessage').classList.remove('hidden');
+            document.getElementById('continueGame').classList.remove('hidden');
+            document.getElementById('startGame').textContent = "Börja om (Rensa sparad)";
+        }
+        document.getElementById('startGame').onclick = () => startGame(false);
+        document.getElementById('continueGame').onclick = () => startGame(true);
+    </script>
+</body>
+</html>
